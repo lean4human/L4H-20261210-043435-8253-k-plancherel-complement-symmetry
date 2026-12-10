@@ -9,5 +9,34 @@
   "harness_revision": "d1b183641e0034958572fd9d11ea0f424bd7d938",
   "repository": "lean4human/L4H-20261210-043435-8253-k-plancherel-complement-symmetry",
   "schema": "mathesis.paper-targets.v1",
-  "targets": {}
+  "targets": {
+    "proposition": {
+      "kind": "open-question",
+      "reading": {
+        "en": {
+          "statement": "For every integer $k\\ge 2$ and every $\\lambda\\in\\mathcal R_k$, the stationary probabilities of $\\lambda$ and its complement agree.\n$$\n\\pi_k(\\lambda)=\\pi_k(\\lambda^{\\mathrm{comp}}).\n$$",
+          "title": "Complement symmetry of the finite k-Plancherel chain (Linusson–Özdemir Conjecture 1)",
+          "value": "The conjecture pairs the stationary probabilities of reduced partitions by replacing each part multiplicity with its complement in the allowed range. In the cyclic-permutation model this operation reverses the cycle."
+        },
+        "zh": {
+          "statement": "对每个整数 $k\\ge 2$ 和每个 $\\lambda\\in\\mathcal R_k$，分拆 $\\lambda$ 和它的补形具有相同的平稳概率。\n$$\n\\pi_k(\\lambda)=\\pi_k(\\lambda^{\\mathrm{comp}}).\n$$",
+          "title": "有限 k-普朗歇尔链的补形对称性（Linusson–Özdemir 猜想 1）",
+          "value": "该猜想按照有界重数的补形操作，将约化分拆的平稳概率逐一配对。在循环排列模型中，这个操作对应反转循环。"
+        }
+      },
+      "source": {
+        "authors": [
+          "Svante Linusson",
+          "Alperen Özdemir"
+        ],
+        "locator": "arXiv:2512.24346v1, §3.5, p. 14, Conjecture 1 (Symmetry of complements), including the preceding definition of complementation.",
+        "path": "README.md",
+        "prior_credit": "Linusson and Özdemir posed complement symmetry as Conjecture 1. Their Theorem 3.10 establishes k-conjugation symmetry. The cited TrureTuring declaration D5.S3.Combinatorics.Partitions.KPlancherelComplement.real_stationary_law at 60e05b8f00446405fcf3d4251896a4c004852ef7 proves complement invariance for the unique stationary probability of the projected chain.",
+        "revision": "8e183f3a77b3cc0889075123fafb84facc0ea763",
+        "sha256": "2652c605aaa041c19f1de54c64f62ea397b339e199c511b4e1f3b4b69e8824ab"
+      },
+      "state": "preparing",
+      "target_digest": "2dc1f47e9d44f8958641bae8a1e1e54abfa7c1a9fa1652116cbf859bd3168b8e"
+    }
+  }
 }
