@@ -24,6 +24,30 @@
           "value": "该猜想按照有界重数的补形操作，将约化分拆的平稳概率逐一配对。在循环排列模型中，这个操作对应反转循环。"
         }
       },
+      "review": {
+        "boundary_cases": "The size-k part has multiplicity zero in a reduced state, the empty state is included, and both raw weak covers of (1) at k=2 contribute to its transition to the empty state.",
+        "correspondence": {
+          "conclusion": "For every reduced state lambda, the equality of the probability at lambda with that at its complement is exactly the assertion in Conjecture 1.",
+          "correspondence": "The Lean carrier encodes multiplicities using zero-based indices, computes the factorial-normalized coefficient, reduces raw endpoints by residues, and writes stationarity as a real left-invariance equation.",
+          "definitions": "The source uses the core correspondence and weak covers of sections 2.2 and 2.3, the squarefree k-Schur coefficient of equation (9), the rectangle-reduced carrier of section 3.3, and the multiplicity complement defined directly before Conjecture 1.",
+          "hypotheses": "The chain parameter is an integer k at least two in the surrounding section 3.5 setup. The law in the target is a stationary probability for the finite kernel obtained by projecting the given weak growth.",
+          "reviewer": "site-review-44XxUxEZ3JnSxK4sB0AMYtZWkZLL1kWNqZbyDXpm_vk",
+          "scope": "The selected source statement is Conjecture 1 in arXiv:2512.24346v1. The other conjectures and the k-conjugation theorem concern separate assertions.",
+          "source_statement": "Section 3.5, Conjecture 1 on page 14 asserts that every reduced partition and its multiplicity complement have the same stationary probability for the finite k-chain discussed there."
+        },
+        "dependencies": "The reading relies on Definitions 2.2 and 2.3, equations (3), (9) and (16), and sections 3.3 to 3.5. The target text imports Mathlib and defines its own chain and law.",
+        "domains": "Natural k with 2≤k is equivalent to the stipulated integer range. Reduced partitions are bounded multiplicity vectors and probability laws are real-valued functions on this finite carrier.",
+        "evidence": {
+          "audit_sha256": "5f6e0856d3a4cc5d31d7c88523159670820b934f1c434c1a8c29a827e09ccfb5",
+          "owner_pull_request": 1,
+          "proposal_sha256": "5e759263211e875a9bf840df24a44e0615b18f0df03278804d136f1ca7cbdc17"
+        },
+        "nonvacuity": "The finite kernel is normalized by the one-box Pieri rule followed by projection. The finite cyclic TASEP is irreducible, so the stationary probability exists and is unique.",
+        "preparer": "site-publication-8e183f3a77b3cc0889075123fafb84facc0ea763",
+        "reviewer": "site-review-44XxUxEZ3JnSxK4sB0AMYtZWkZLL1kWNqZbyDXpm_vk",
+        "source_sha256": "2652c605aaa041c19f1de54c64f62ea397b339e199c511b4e1f3b4b69e8824ab",
+        "target_digest": "2dc1f47e9d44f8958641bae8a1e1e54abfa7c1a9fa1652116cbf859bd3168b8e"
+      },
       "source": {
         "authors": [
           "Svante Linusson",
@@ -35,7 +59,7 @@
         "revision": "8e183f3a77b3cc0889075123fafb84facc0ea763",
         "sha256": "2652c605aaa041c19f1de54c64f62ea397b339e199c511b4e1f3b4b69e8824ab"
       },
-      "state": "preparing",
+      "state": "ready",
       "target_digest": "2dc1f47e9d44f8958641bae8a1e1e54abfa7c1a9fa1652116cbf859bd3168b8e"
     }
   }
