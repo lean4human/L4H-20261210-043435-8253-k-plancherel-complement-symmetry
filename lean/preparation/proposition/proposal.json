@@ -1,0 +1,118 @@
+{
+  "clauses": [
+    {
+      "excerpt": "Fix an integer $k\\ge 2$. For a partition $\\lambda$ with parts at most $k$, let $l_i(\\lambda)$ be the number of parts of size $i$. Define\n$$\n\\mathcal R_k=\\{\\lambda:0\\le l_i(\\lambda)\\le k-i\\text{ for }1\\le i\\le k\\}.\n$$",
+      "id": "reduced-domain",
+      "lean_fragment": "/-- Index i records the multiplicity of parts of size i + 1. -/\nabbrev LinussonOzdemir.Reduced (k : ℕ) : Type :=\n  (i : Fin k) → Fin (k - i.val)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "For $\\lambda\\in\\mathcal R_k$, its complement $\\lambda^{\\mathrm{comp}}$ has $l_i(\\lambda^{\\mathrm{comp}})=k-i-l_i(\\lambda)$ for every $i$.",
+      "id": "complement",
+      "lean_fragment": "def LinussonOzdemir.complement {k : ℕ} (m : LinussonOzdemir.Reduced k) :\n    LinussonOzdemir.Reduced k :=\n  fun i => ⟨k - (i.val + 1) - (m i).val, by\n    have hi := i.isLt\n    omega⟩",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "A weak cover $\\lambda\\to_k\\Lambda$ requires $\\Lambda$ to contain $\\lambda$ and have one more box, and requires $\\Lambda^{\\omega_k}$ to contain $\\lambda^{\\omega_k}$. The $k$-conjugate is obtained by passing to the corresponding $(k+1)$-core, transposing it, and projecting back to a $k$-bounded partition.",
+      "id": "weak-cover",
+      "lean_fragment": "/-- Adding in column c creates a part of size c + 1. -/\ndef LinussonOzdemir.addInColumn {k : ℕ} (m : Fin k → ℕ) (c : Fin k) : Fin k → ℕ :=\n  fun i =>\n    if i = c then m i + 1 else if i.val + 1 = c.val then m i - 1 else m i\n\n/-- Definition 2.3 after fixing the added column. The first condition ensures\n    the one-box inclusion, and the second checks inclusion of the k-conjugates. -/\ndef LinussonOzdemir.weakColumn {k : ℕ} (m : Fin k → ℕ) (c : Fin k) : Prop :=\n  (c.val = 0 ∨ ∃ i : Fin k, i.val + 1 = c.val ∧ 0 < m i) ∧\n    (let old := LinussonOzdemir.coreRows k (LinussonOzdemir.rows m)\n     let new := LinussonOzdemir.coreRows k\n       (LinussonOzdemir.rows (LinussonOzdemir.addInColumn m c))\n     ∀ j : ℕ, LinussonOzdemir.conjugateRow k old j ≤ LinussonOzdemir.conjugateRow k new j)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "For a bounded partition $\\eta$ of size $n$, write $d^{(k)}_\\eta=[x_1\\cdots x_n]s^{(k)}_\\eta$ for the squarefree coefficient of the $k$-Schur function.",
+      "id": "squarefree-coefficient",
+      "lean_fragment": "def LinussonOzdemir.raisingPairs (k : ℕ) (rows : List ℕ) :\n    Finset (Fin rows.length × Fin rows.length) :=\n  Finset.univ.filter (fun ij =>\n    ij.1.val < ij.2.val ∧ ij.2.val - ij.1.val ≤ k - LinussonOzdemir.rowAt rows ij.1.val)\n\ndef LinussonOzdemir.raisedRow (rows : List ℕ)\n    (A : Finset (Fin rows.length × Fin rows.length)) (i : Fin rows.length) : ℤ :=\n  (LinussonOzdemir.rowAt rows i.val : ℤ) +\n    ((A.filter (fun ij => ij.1 = i)).card : ℤ) -\n    ((A.filter (fun ij => ij.2 = i)).card : ℤ)\n\ndef LinussonOzdemir.invFactorial (d : ℤ) : ℚ :=\n  if d < 0 then 0 else ((Nat.factorial d.toNat : ℕ) : ℚ)⁻¹\n\n/-- The squarefree coefficient in (3) and (9), divided by the size factorial. -/\ndef LinussonOzdemir.coefficient (k : ℕ) (rows : List ℕ) : ℚ :=\n  ∑ A ∈ (LinussonOzdemir.raisingPairs k rows).powerset,\n    (-1 : ℚ) ^ A.card *\n      ∏ i : Fin rows.length, LinussonOzdemir.invFactorial (LinussonOzdemir.raisedRow rows A i)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Reduce a bounded partition by removing all possible rectangles of width $i$ and height $k+1-i$ for each $i$. Denote the resulting partition by $\\operatorname{red}_k(\\eta)$.",
+      "id": "rectangle-reduction",
+      "lean_fragment": "  let p : ℚ := ∑ c : Fin k,\n    let raw := LinussonOzdemir.addInColumn m c\n    if LinussonOzdemir.weakColumn m c ∧\n        (∀ i : Fin k, raw i % (k - i.val) = (y i).val) then\n      LinussonOzdemir.coefficient k (LinussonOzdemir.rows raw) /\n        LinussonOzdemir.coefficient k (LinussonOzdemir.rows m)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "The finite chain has transition probabilities\n$$\nP_k(\\lambda,\\mu)=\n\\sum_{\\substack{\\lambda\\to_k\\Lambda\\\\ \\operatorname{red}_k(\\Lambda)=\\mu}}\n\\frac{d^{(k)}_\\Lambda}{(|\\lambda|+1)d^{(k)}_\\lambda}.\n$$",
+      "id": "projected-kernel",
+      "lean_fragment": "/-- Equation (16) pushed forward by the rectangle reduction of §3.3. -/\nnoncomputable def LinussonOzdemir.transition {k : ℕ}\n    (x y : LinussonOzdemir.Reduced k) : ℝ := by\n  classical\n  let m : Fin k → ℕ := fun i => (x i).val\n  let p : ℚ := ∑ c : Fin k,\n    let raw := LinussonOzdemir.addInColumn m c\n    if LinussonOzdemir.weakColumn m c ∧\n        (∀ i : Fin k, raw i % (k - i.val) = (y i).val) then\n      LinussonOzdemir.coefficient k (LinussonOzdemir.rows raw) /\n        LinussonOzdemir.coefficient k (LinussonOzdemir.rows m)\n    else 0\n  exact (p : ℝ)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Let $\\pi_k$ be the stationary probability distribution of this chain on $\\mathcal R_k$.",
+      "id": "stationary-law",
+      "lean_fragment": "def LinussonOzdemir.stationary {k : ℕ} (π : LinussonOzdemir.Reduced k → ℝ) : Prop :=\n  (∀ x, 0 ≤ π x) ∧ (∑ x, π x) = 1 ∧\n    (∀ y, (∑ x, π x * LinussonOzdemir.transition x y) = π y)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "For every integer $k\\ge 2$ and every $\\lambda\\in\\mathcal R_k$, the stationary probabilities of $\\lambda$ and its complement agree.\n$$\n\\pi_k(\\lambda)=\\pi_k(\\lambda^{\\mathrm{comp}}).\n$$",
+      "id": "complement-symmetry",
+      "lean_fragment": "/-- Linusson and Özdemir, Conjecture 1, for the projected finite chain. -/\ndef wishpool_target_prop : Prop :=\n  ∀ k : ℕ, 2 ≤ k → ∀ π : LinussonOzdemir.Reduced k → ℝ,\n    LinussonOzdemir.stationary π →\n      ∀ x, π x = π (LinussonOzdemir.complement x)",
+      "source": "README.md"
+    }
+  ],
+  "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+  },
+  "kind": "open-question",
+  "producer_operation": "site-publication-8e183f3a77b3cc0889075123fafb84facc0ea763",
+  "reading": {
+    "en": {
+      "contribution": "The Lean proposition fixes the reduced state space and the actual finite kernel from one-box weak covers and rectangle removal. It asks for equality on every complementary pair under the stationary probability law for every integer k at least two.",
+      "credit": "Svante Linusson and Alperen Özdemir posed Conjecture 1 in arXiv:2512.24346v1, section 3.5, page 14, on 30 December 2025. Their Theorem 3.10 proves k-conjugation symmetry. TrureTuring's separately cited real_stationary_law proves complement invariance for its formulation of the projected chain.",
+      "motivation": "The finite chain obtained by projecting k-Plancherel growth onto reduced partitions appears to pair complementary states with equal stationary probabilities. The preprint observes this pattern in computations for k at most six and poses it as Conjecture 1.",
+      "statement": "For every integer $k\\ge 2$ and every $\\lambda\\in\\mathcal R_k$, the stationary probabilities of $\\lambda$ and its complement agree.\n$$\n\\pi_k(\\lambda)=\\pi_k(\\lambda^{\\mathrm{comp}}).\n$$",
+      "title": "Complement symmetry of the finite k-Plancherel chain (Linusson–Özdemir Conjecture 1)"
+    },
+    "zh": {
+      "contribution": "Lean 固定由弱覆盖加一格及矩形约化定义的有限链，并要求对每个至少为二的整数 k，这条链的平稳概率在每对互补状态上相等。",
+      "credit": "Svante Linusson 与 Alperen Özdemir 于 2025 年 12 月 30 日在 arXiv:2512.24346v1 第 3.5 节第 14 页提出猜想 1。论文定理 3.10 证明 k-共轭对称性。另引的 TrureTuring 声明 real_stationary_law 证明其投影链定义下的补形对称性。",
+      "motivation": "将 k-普朗歇尔增长投影到约化分拆后，作者从 k 不超过六的有限链计算中观察到，补形配对的状态具有相同的平稳概率，并据此提出猜想 1。",
+      "statement": "对每个整数 $k\\ge 2$ 和每个 $\\lambda\\in\\mathcal R_k$，分拆 $\\lambda$ 和它的补形具有相同的平稳概率。\n$$\n\\pi_k(\\lambda)=\\pi_k(\\lambda^{\\mathrm{comp}}).\n$$",
+      "title": "有限 k-普朗歇尔链的补形对称性（Linusson–Özdemir 猜想 1）"
+    }
+  },
+  "repository": "lean4human/L4H-20261210-043435-8253-k-plancherel-complement-symmetry",
+  "review_scope": {
+    "boundary_cases": "The size-k part has multiplicity zero in a reduced state, the empty state is included, and both raw weak covers of (1) at k=2 contribute to its transition to the empty state.",
+    "correspondence": {
+      "conclusion": "For every reduced state lambda, the equality of the probability at lambda with that at its complement is exactly the assertion in Conjecture 1.",
+      "correspondence": "The Lean carrier encodes multiplicities using zero-based indices, computes the factorial-normalized coefficient, reduces raw endpoints by residues, and writes stationarity as a real left-invariance equation.",
+      "definitions": "The source uses the core correspondence and weak covers of sections 2.2 and 2.3, the squarefree k-Schur coefficient of equation (9), the rectangle-reduced carrier of section 3.3, and the multiplicity complement defined directly before Conjecture 1.",
+      "hypotheses": "The chain parameter is an integer k at least two in the surrounding section 3.5 setup. The law in the target is a stationary probability for the finite kernel obtained by projecting the given weak growth.",
+      "reviewer": "site-review-44XxUxEZ3JnSxK4sB0AMYtZWkZLL1kWNqZbyDXpm_vk",
+      "scope": "The selected source statement is Conjecture 1 in arXiv:2512.24346v1. The other conjectures and the k-conjugation theorem concern separate assertions.",
+      "source_statement": "Section 3.5, Conjecture 1 on page 14 asserts that every reduced partition and its multiplicity complement have the same stationary probability for the finite k-chain discussed there."
+    },
+    "dependencies": "The reading relies on Definitions 2.2 and 2.3, equations (3), (9) and (16), and sections 3.3 to 3.5. The target text imports Mathlib and defines its own chain and law.",
+    "domains": "Natural k with 2≤k is equivalent to the stipulated integer range. Reduced partitions are bounded multiplicity vectors and probability laws are real-valued functions on this finite carrier.",
+    "nonvacuity": "The finite kernel is normalized by the one-box Pieri rule followed by projection. The finite cyclic TASEP is irreducible, so the stationary probability exists and is unique.",
+    "preparer": "site-publication-8e183f3a77b3cc0889075123fafb84facc0ea763",
+    "reviewer": "site-review-44XxUxEZ3JnSxK4sB0AMYtZWkZLL1kWNqZbyDXpm_vk",
+    "source_sha256": "2652c605aaa041c19f1de54c64f62ea397b339e199c511b4e1f3b4b69e8824ab",
+    "target_digest": "2dc1f47e9d44f8958641bae8a1e1e54abfa7c1a9fa1652116cbf859bd3168b8e"
+  },
+  "schema": "mathesis.paper-target-proposal.v1",
+  "source": {
+    "authors": [
+      "Svante Linusson",
+      "Alperen Özdemir"
+    ],
+    "locator": "arXiv:2512.24346v1, §3.5, p. 14, Conjecture 1 (Symmetry of complements), including the preceding definition of complementation.",
+    "path": "README.md",
+    "prior_credit": "Linusson and Özdemir posed complement symmetry as Conjecture 1. Their Theorem 3.10 establishes k-conjugation symmetry. The cited TrureTuring declaration D5.S3.Combinatorics.Partitions.KPlancherelComplement.real_stationary_law at 60e05b8f00446405fcf3d4251896a4c004852ef7 proves complement invariance for the unique stationary probability of the projected chain.",
+    "revision": "8e183f3a77b3cc0889075123fafb84facc0ea763",
+    "sha256": "2652c605aaa041c19f1de54c64f62ea397b339e199c511b4e1f3b4b69e8824ab"
+  },
+  "source_digest": "2652c605aaa041c19f1de54c64f62ea397b339e199c511b4e1f3b4b69e8824ab",
+  "sources": {
+    "README.md": {
+      "sha256": "2652c605aaa041c19f1de54c64f62ea397b339e199c511b4e1f3b4b69e8824ab"
+    }
+  },
+  "target": {
+    "lean": "import Mathlib\n\nopen scoped BigOperators\n\n/-- Index i records the multiplicity of parts of size i + 1. -/\nabbrev LinussonOzdemir.Reduced (k : ℕ) : Type :=\n  (i : Fin k) → Fin (k - i.val)\n\ndef LinussonOzdemir.complement {k : ℕ} (m : LinussonOzdemir.Reduced k) :\n    LinussonOzdemir.Reduced k :=\n  fun i => ⟨k - (i.val + 1) - (m i).val, by\n    have hi := i.isLt\n    omega⟩\n\ndef LinussonOzdemir.rows {k : ℕ} (m : Fin k → ℕ) : List ℕ :=\n  (List.ofFn (fun i : Fin k => List.replicate (m i) (i.val + 1))).reverse.flatten\n\ndef LinussonOzdemir.rowAt (rows : List ℕ) (i : ℕ) : ℕ :=\n  (rows[i]?).getD 0\n\n/-- The core c(λ) in §2.2, with rows listed from longest to shortest.\n    With row length r, the left shift is the least s for which at most\n    k - r already placed rows extend past column s. -/\ndef LinussonOzdemir.coreRows (k : ℕ) : List ℕ → List ℕ\n  | [] => []\n  | r :: rows =>\n      let above := LinussonOzdemir.coreRows k rows\n      (r + LinussonOzdemir.rowAt above (k - r)) :: above\n\n/-- Row j of p(c(λ)ᵗ) counts cells with hook length at most k in column j of c(λ). -/\ndef LinussonOzdemir.conjugateRow (k : ℕ) (core : List ℕ) (j : ℕ) : ℕ :=\n  let height := (core.filter (fun r => decide (j < r))).length\n  ((Finset.range height).filter (fun i =>\n    LinussonOzdemir.rowAt core i - j + (height - (i + 1)) ≤ k)).card\n\n/-- Adding in column c creates a part of size c + 1. -/\ndef LinussonOzdemir.addInColumn {k : ℕ} (m : Fin k → ℕ) (c : Fin k) : Fin k → ℕ :=\n  fun i =>\n    if i = c then m i + 1 else if i.val + 1 = c.val then m i - 1 else m i\n\n/-- Definition 2.3 after fixing the added column. The first condition ensures\n    the one-box inclusion, and the second checks inclusion of the k-conjugates. -/\ndef LinussonOzdemir.weakColumn {k : ℕ} (m : Fin k → ℕ) (c : Fin k) : Prop :=\n  (c.val = 0 ∨ ∃ i : Fin k, i.val + 1 = c.val ∧ 0 < m i) ∧\n    (let old := LinussonOzdemir.coreRows k (LinussonOzdemir.rows m)\n     let new := LinussonOzdemir.coreRows k\n       (LinussonOzdemir.rows (LinussonOzdemir.addInColumn m c))\n     ∀ j : ℕ, LinussonOzdemir.conjugateRow k old j ≤ LinussonOzdemir.conjugateRow k new j)\n\ndef LinussonOzdemir.raisingPairs (k : ℕ) (rows : List ℕ) :\n    Finset (Fin rows.length × Fin rows.length) :=\n  Finset.univ.filter (fun ij =>\n    ij.1.val < ij.2.val ∧ ij.2.val - ij.1.val ≤ k - LinussonOzdemir.rowAt rows ij.1.val)\n\ndef LinussonOzdemir.raisedRow (rows : List ℕ)\n    (A : Finset (Fin rows.length × Fin rows.length)) (i : Fin rows.length) : ℤ :=\n  (LinussonOzdemir.rowAt rows i.val : ℤ) +\n    ((A.filter (fun ij => ij.1 = i)).card : ℤ) -\n    ((A.filter (fun ij => ij.2 = i)).card : ℤ)\n\ndef LinussonOzdemir.invFactorial (d : ℤ) : ℚ :=\n  if d < 0 then 0 else ((Nat.factorial d.toNat : ℕ) : ℚ)⁻¹\n\n/-- The squarefree coefficient in (3) and (9), divided by the size factorial. -/\ndef LinussonOzdemir.coefficient (k : ℕ) (rows : List ℕ) : ℚ :=\n  ∑ A ∈ (LinussonOzdemir.raisingPairs k rows).powerset,\n    (-1 : ℚ) ^ A.card *\n      ∏ i : Fin rows.length, LinussonOzdemir.invFactorial (LinussonOzdemir.raisedRow rows A i)\n\n/-- Equation (16) pushed forward by the rectangle reduction of §3.3. -/\nnoncomputable def LinussonOzdemir.transition {k : ℕ}\n    (x y : LinussonOzdemir.Reduced k) : ℝ := by\n  classical\n  let m : Fin k → ℕ := fun i => (x i).val\n  let p : ℚ := ∑ c : Fin k,\n    let raw := LinussonOzdemir.addInColumn m c\n    if LinussonOzdemir.weakColumn m c ∧\n        (∀ i : Fin k, raw i % (k - i.val) = (y i).val) then\n      LinussonOzdemir.coefficient k (LinussonOzdemir.rows raw) /\n        LinussonOzdemir.coefficient k (LinussonOzdemir.rows m)\n    else 0\n  exact (p : ℝ)\n\ndef LinussonOzdemir.stationary {k : ℕ} (π : LinussonOzdemir.Reduced k → ℝ) : Prop :=\n  (∀ x, 0 ≤ π x) ∧ (∑ x, π x) = 1 ∧\n    (∀ y, (∑ x, π x * LinussonOzdemir.transition x y) = π y)\n\n/-- Linusson and Özdemir, Conjecture 1, for the projected finite chain. -/\ndef wishpool_target_prop : Prop :=\n  ∀ k : ℕ, 2 ≤ k → ∀ π : LinussonOzdemir.Reduced k → ℝ,\n    LinussonOzdemir.stationary π →\n      ∀ x, π x = π (LinussonOzdemir.complement x)\n",
+    "state": "preparing",
+    "target_digest": "2dc1f47e9d44f8958641bae8a1e1e54abfa7c1a9fa1652116cbf859bd3168b8e"
+  },
+  "target_id": "proposition"
+}

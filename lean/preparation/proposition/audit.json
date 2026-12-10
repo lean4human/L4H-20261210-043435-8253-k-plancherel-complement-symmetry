@@ -1,0 +1,109 @@
+{
+  "clauses": [
+    {
+      "boundary_cases": "At part size k the coordinate has type Fin 1 and is forced to zero. The empty partition is represented by the all-zero vector for every allowed k.",
+      "clause": "reduced-domain",
+      "conclusion": "The dependent product represents each allowable multiplicity vector and thereby each reduced partition once. A partition is reconstructed by listing the permitted part sizes in descending order.",
+      "definitions": "At Lean index j the part size is j+1. Fin (k-j) permits multiplicities 0 through k-j-1, exactly the inclusive upper bound k-(j+1) in the manuscript.",
+      "dependencies": "The range uses the reduced space from paragraph 3.3 on page 8, with the same finite-chain parameter domain used in the proof of Theorem 3.10 on page 14.",
+      "hypotheses": "Reduced states have parts of size at most k and each multiplicity is strictly below the height of the corresponding k-rectangle. Natural multiplicities supply the lower bounds.",
+      "nonvacuity": "Each coordinate has at least its zero element since j<k, and the product has k! elements. The empty partition and its complement are distinct for k at least two.",
+      "quantifiers": "The statement ranges over every integer k at least two and every reduced partition for that k. The finite product ranges over every one-based part size from 1 through k.",
+      "scope_and_credit": "Linusson and Özdemir define the reduced carrier in the paper. The file's dependent product is the formal representation of that carrier for Conjecture 1.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "Zero multiplicity is sent to its maximum, maximum is sent to zero, and the zero-capacity coordinate i=k is unchanged by the map.",
+      "clause": "complement",
+      "conclusion": "The output remains in the reduced space and applying the map twice restores each coordinate. It pairs the exact states compared by Conjecture 1.",
+      "definitions": "The original and complement counts add to k-i at positive part size i. Lean subtracts the input coordinate from k-(j+1) at zero-based index j.",
+      "dependencies": "The definition uses the reduced multiplicity bounds and the union-of-multisets identity immediately preceding Conjecture 1 on printed page 14.",
+      "hypotheses": "The input multiplicity lies between zero and k-i inclusive. This ensures ordinary subtraction of the count agrees with the natural subtraction used by Lean.",
+      "nonvacuity": "For k at least two, the part size k-1 has capacity one and its two multiplicities are exchanged. In particular the empty partition has a distinct complement.",
+      "quantifiers": "Every reduced partition and every allowed part size has a specified complement multiplicity. The Lean map is total on each reduced carrier.",
+      "scope_and_credit": "The paper defines this multiplicity complement and conjectures its symmetry. Definition 2.2 and Theorem 3.10 concern the separate k-conjugation operation.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The first column allows a new row even from the empty shape. The last column may make a part of size k, which is allowed before rectangle reduction.",
+      "clause": "weak-cover",
+      "conclusion": "Every weak cover is detected at its added column, and an accepted column produces the raw cover before rectangle removal. Column positions are one-based in the paper.",
+      "definitions": "Column c+1 adds a singleton for c=0 and otherwise extends a part of size c to size c+1. coreRows works from shorter rows toward longer ones, and conjugateRow counts short hooks after transposition.",
+      "dependencies": "Sections 2.2 and 2.3 specify the core correspondence and k-conjugate. The least shift in coreRows makes the number of higher rows extending beyond the shifted starting column at most k-r, so the existing row of length r has hooks at most k.",
+      "hypotheses": "The predecessor part must exist for a non-first column. Along with rowwise inclusion of the k-conjugates, this is precisely the one-box containment and conjugate containment in Definition 2.3.",
+      "nonvacuity": "At every allowed k, the one-box shape weakly covers the empty shape in the outgoing direction of the chain, as both the shape and its conjugate gain one box.",
+      "quantifiers": "For each source shape the kernel tests each possible added column. The comparison of conjugate rows ranges over all row indices, with absent rows counted as zero.",
+      "scope_and_credit": "The manuscript follows the authors' Definitions 2.2 and 2.3 for k-bounded partitions. The index conversion implements the paper's weak growth rule.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The empty partition has one subset of the empty set of raising pairs and an empty product, giving coefficient one. A zero raised entry contributes 1/0!.",
+      "clause": "squarefree-coefficient",
+      "conclusion": "The signed subset sum evaluates d^(k)_eta divided by |eta|!, as follows from equations (3) and (9) and squarefree coefficient extraction in the product of complete homogeneous functions.",
+      "definitions": "A pair (i,j) moves one unit from row j to row i. The condition j-i≤k-row_i is the bound of equation (3), and the reciprocal factorial product gives the squarefree coefficient divided by the size factorial.",
+      "dependencies": "The raising convention is in equations (1) and (2), the raising product is in (3), and the coefficient is in (9). Example 3.1 explicitly extracts multinomial coefficients from the homogeneous products.",
+      "hypotheses": "Rows come from a k-bounded partition in decreasing order. A raised negative row contributes zero. A term touching a padded zero tail has a negative entry at the largest touched index, which receives no units from a larger index.",
+      "nonvacuity": "The empty coefficient is one and the paper interprets d^(k)_eta as a count of strong marked tableaux. The projected chain uses the positive coefficients of its bounded states.",
+      "quantifiers": "For every raw or reduced shape used in the chain, the sum runs over all subsets of the permitted raising pairs, and the product runs over its row indices.",
+      "scope_and_credit": "Linusson and Özdemir supply the k-Schur coefficient used in their growth process. The Lean definition computes its factorial-normalized form.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "A part of size k is always removed because its rectangle height is one. Multiplicities already below their respective rectangle heights are preserved.",
+      "clause": "rectangle-reduction",
+      "conclusion": "The test of all residue coordinates selects exactly the raw covers whose rectangle reduction equals the proposed endpoint y.",
+      "definitions": "Removing a width-i and height-(k+1-i) rectangle subtracts k+1-i from the multiplicity of i. The divisor k-j in Lean is that height for i=j+1.",
+      "dependencies": "Section 3.3 defines the i-rectangle by k-i+1 copies of i and invokes the rectangle property to project the growth chain.",
+      "hypotheses": "The raw multiplicities are nonnegative and the divisor is positive for each Fin k index. Iterated rectangle removal therefore terminates in its unique coordinatewise residues.",
+      "nonvacuity": "For k=2 the raw shapes (1,1) and (2) both reduce to the empty partition. Each is a cover of (1) under Definition 2.3.",
+      "quantifiers": "Each positive size i from 1 through k is reduced independently. Every raw weak cover is assigned the resulting reduced endpoint by its full vector of residues.",
+      "scope_and_credit": "This is the authors' projection from the infinite growth process to R_k. It fixes the finite chain whose stationary law appears in Conjecture 1.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "For k=2, the two raw covers (1,1) and (2) of (1) contribute to the same reduced endpoint, so both weights belong in P(1,empty). The piecewise shorthand on page 8 must be read with the projection of the raw growth chain.",
+      "clause": "projected-kernel",
+      "conclusion": "The sum over columns sends all mass of the growth step into the projected kernel and keeps distinct raw steps that land in the same reduced state.",
+      "definitions": "Equation (16) assigns d^(k)_Lambda/((|lambda|+1)d^(k)_lambda) to each raw cover. Because its size increases by one, the same weight is the ratio of the two factorial-normalized coefficients.",
+      "dependencies": "Definition 2.3, equation (16), and section 3.3 determine the complete kernel. The column rule and examples in section 3.4 identify each raw move before projection.",
+      "hypotheses": "The raw step must satisfy the weak-cover test and the reduced endpoint test. Its probability is formed over the rationals and then cast to the real kernel.",
+      "nonvacuity": "The one-box Pieri identity in section 3.2 normalizes the outgoing raw weights. Summation over the target fibres preserves that normalization.",
+      "quantifiers": "For each ordered pair of reduced states, sum over every raw weak cover of the starting state whose projected endpoint is the given destination.",
+      "scope_and_credit": "The paper supplies the raw growth and its finite projection. The manuscript and Lean write the projected transition as a sum over all raw preimages, including parallel moves.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "Every state participates in the mass equation, including the empty partition. A probability value of zero is allowed by the nonnegativity condition.",
+      "clause": "stationary-law",
+      "conclusion": "The Lean antecedent expresses precisely being a stationary probability distribution of the specified chain. It supplies the interpretation of pi_k in the statement.",
+      "definitions": "A stationary probability is nonnegative, has total mass one, and satisfies the equation sum_x pi(x)P(x,y)=pi(y) for every destination y.",
+      "dependencies": "Stationarity uses the kernel of section 3.3. The identification in section 3.4 gives the uniqueness implicit when the authors speak of the stationary distribution.",
+      "hypotheses": "The stationary equations use the projected finite kernel and the row convention P(x,y) for a step from x to y. Their carrier is R_k.",
+      "nonvacuity": "The normalized finite chain has a stationary probability. Its positive edge graph is the cyclic TASEP of section 3.4, whose directed swap moves connect the whole carrier and give uniqueness.",
+      "quantifiers": "The Lean representation quantifies over real-valued functions on the whole finite reduced space, with stationarity required before the probability equalities.",
+      "scope_and_credit": "The authors denote the stationary distribution of the reduced chain by pi. The probability axioms and stationarity equations make that designation explicit in Lean.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "At k=2 the two reduced states are both covered by the universal statement. At k=1 the carrier is a singleton and the analogous equality is immediate, beyond the adopted k≥2 scope.",
+      "clause": "complement-symmetry",
+      "conclusion": "The target states the equality pi(x)=pi(complement x) in the order printed in Conjecture 1. An upstream equality in the reverse order implies this direction by equality symmetry after identification of the laws.",
+      "definitions": "The same law is evaluated at x and at its multiplicity complement. Complementation is the involution of the preceding clause and the subscript k identifies the finite chain.",
+      "dependencies": "The reduced carrier, complement, raw-cover projection and stationary equations all enter the statement. Importing the registered upstream theorem additionally requires transport to this target's independent definitions.",
+      "hypotheses": "The finite parameter bound is inherited from the surrounding section 3.5 setup. Stationarity concerns the entire projected kernel, with the probability normalization in the definition.",
+      "nonvacuity": "The finite chain has its stationary probability, and the unique law agrees with every function satisfying the antecedent. The assertion compares actual distinct pairs throughout the allowed range.",
+      "quantifiers": "For every k at least two and for any stationary probability of the specified chain, the equality is required for every reduced state x, with no restriction to tested examples.",
+      "scope_and_credit": "Svante Linusson and Alperen Özdemir proposed complement symmetry in Conjecture 1. Their Theorem 3.10 proves conjugation symmetry. The fixed TrureTuring declaration proves complement symmetry for its source kernel.",
+      "verdict": "matches"
+    }
+  ],
+  "disposition": "supported",
+  "omitted_source_clauses": [],
+  "proposal_digest": "5e759263211e875a9bf840df24a44e0615b18f0df03278804d136f1ca7cbdc17",
+  "repository": "lean4human/L4H-20261210-043435-8253-k-plancherel-complement-symmetry",
+  "reviewer_operation": "site-review-44XxUxEZ3JnSxK4sB0AMYtZWkZLL1kWNqZbyDXpm_vk",
+  "schema": "mathesis.paper-target-audit.v1",
+  "source_completeness_argument": "The eight clauses account for the entire frozen mathematical statement and its assumptions. They match the paper's reduced space, involution, admissible weak covers, squarefree coefficients, rectangle removal, projected transitions, stationary law and asserted equality. The finite-chain parameter is the k≥2 range used in section 3.5. The sum over covers preserves mass in the boundary case k=2, and stationarity is imposed for the same chain at every k. Conjectures 2 through 6 and the preceding conjugation theorem have separate conclusions.",
+  "source_digest": "2652c605aaa041c19f1de54c64f62ea397b339e199c511b4e1f3b4b69e8824ab",
+  "target_id": "proposition"
+}
